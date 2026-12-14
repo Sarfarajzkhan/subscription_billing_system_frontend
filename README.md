@@ -1,101 +1,105 @@
-# SubscriptFrontend
+<h1 align="center">💳 Subscript – Subscription Billing Dashboard (Frontend)</h1>
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+<p align="center">
+  Angular 20 web app for a SaaS subscription billing platform: plans, subscriptions, invoices, payments, metered usage, discounts, support tickets and finance reports, with role-based dashboards.
+</p>
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+<p align="center">
+  <img src="https://img.shields.io/badge/Angular-20-DD0031?style=flat-square&logo=angular&logoColor=white" />
+  <img src="https://img.shields.io/badge/Nx-monorepo-143055?style=flat-square&logo=nx&logoColor=white" />
+  <img src="https://img.shields.io/badge/Angular%20Material-UI-3F51B5?style=flat-square" />
+  <img src="https://img.shields.io/badge/ngx--charts-Charts-FF6F00?style=flat-square" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" />
+  <img src="https://img.shields.io/badge/Jest-tests-C21325?style=flat-square&logo=jest&logoColor=white" />
+  <img src="https://img.shields.io/badge/Vercel-deployed-000000?style=flat-square&logo=vercel&logoColor=white" />
+</p>
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+## 🌐 Live Demo
 
-## Run tasks
+| | Link |
+|---|---|
+| **Web app** | https://subscription-billing-system-fronten-eight.vercel.app |
+| **Backend API docs (Swagger)** | https://subscription-billing-api-43be.onrender.com/swagger-ui.html |
+| **Backend source (Spring Boot)** | https://github.com/Sarfarajzkhan/subscription_billing_system_backend |
 
-To run the dev server for your app, use:
+Create an account on the **Register** page and sign in. The backend runs on a free tier and sleeps when idle, so the first request after a while can take about a minute.
 
-```sh
-npx nx serve dashboard
+---
+
+## ✨ Features
+
+- **Authentication:** register and login against the Spring Boot API; the JWT is stored and attached to every request by an HTTP interceptor
+- **Role-based access:** `authGuard` protects the app and `roleGuard` limits each page to the roles that may use it (customer, product, finance, support, IT admin), matching the backend's security rules; the sidebar menu adapts to the signed-in role
+- **Catalog:** manage SaaS services and subscription plans (monthly / annual pricing, trials)
+- **Subscriptions:** subscribe, view and cancel subscriptions
+- **Billing:** invoices, payments and payment methods
+- **Metered usage:** usage tracking per meter plus a **usage simulator** to generate usage and see overage billing
+- **Discounts:** coupon codes with validation
+- **Support:** customers raise tickets; support staff list and update ticket status
+- **Dashboard and reports:** MRR, ARR, revenue and subscription metrics with charts (ngx-charts)
+- **Admin:** employee management and audit logs
+
+## 🧱 Tech Stack
+
+| Area | Technology |
+|---|---|
+| Framework | Angular 20 (standalone components, lazy-loaded routes) |
+| Workspace | Nx 21 monorepo (app + feature/core/shared/layout libraries) |
+| UI | Angular Material, ngx-charts |
+| HTTP / Auth | HttpClient with JWT interceptor, route guards |
+| Testing | Jest |
+| Hosting | Vercel (static SPA with rewrites to `index.html`) |
+| Backend | Spring Boot 3 / Java 21 REST API with MySQL ([repo](https://github.com/Sarfarajzkhan/subscription_billing_system_backend)) |
+
+## 📁 Project Structure
+
+```
+apps/
+└── dashboard/                 # The Angular application (routes, app config, environments)
+libs/
+├── core/                      # Auth service, guards, JWT interceptor, models, API services, config
+├── features/                  # One library per feature page
+│   ├── auth  dashboard  plans  services  subscriptions  invoices  payments
+│   ├── usage  discounts  support  employees  audit-logs  reports  profile
+├── layout/                    # Dashboard shell, header, sidebar, footer
+└── shared/                    # Reusable UI components and constants
 ```
 
-To create a production bundle:
+## 🚀 Getting Started
 
-```sh
-npx nx build dashboard
+**Prerequisites:** Node.js 20+ and the [backend](https://github.com/Sarfarajzkhan/subscription_billing_system_backend) running on `http://localhost:8083`.
+
+```bash
+git clone https://github.com/Sarfarajzkhan/subscription_billing_system_frontend.git
+cd subscription_billing_system_frontend
+npm ci
+npx nx serve dashboard        # http://localhost:4200
 ```
 
-To see all available targets to run for a project, run:
+| Command | What it does |
+|---|---|
+| `npx nx serve dashboard` | Dev server with live reload |
+| `npx nx build dashboard --configuration=production` | Production build in `dist/apps/dashboard/browser` |
+| `npx nx test <project>` | Unit tests with Jest |
+| `npx nx lint <project>` | Lint |
+| `npx nx graph` | Visualise the workspace dependency graph |
 
-```sh
-npx nx show project dashboard
-```
+### API URL
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+- Development: `apps/dashboard/src/environments/environment.ts` (`http://localhost:8083/api`)
+- Production: `apps/dashboard/src/environments/environment.prod.ts` (the deployed Render API)
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## ☁️ Deployment (Vercel)
 
-## Add new projects
+`vercel.json` holds the build settings, so importing the repo on Vercel needs no manual configuration:
 
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
+- Install: `npm ci`
+- Build: `npx nx build dashboard --configuration=production`
+- Output: `dist/apps/dashboard/browser`
+- Rewrites every path to `index.html` so Angular routes work on refresh
 
-Use the plugin's generator to create new projects.
+The backend must allow the site's origin through its `CORS_ORIGINS` setting.
 
-To generate a new application, use:
+---
 
-```sh
-npx nx g @nx/angular:app demo
-```
-
-To generate a new library, use:
-
-```sh
-npx nx g @nx/angular:lib mylib
-```
-
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
-
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Set up CI!
-
-### Step 1
-
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
-```
-
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+<p align="center">Developed by <b>Sarfaraj Khan</b></p>
